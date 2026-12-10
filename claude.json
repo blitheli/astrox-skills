@@ -115,6 +115,11 @@
       "fixturesDir": "skills/celestial-transfer-dsm/fixtures"
     },
     {
+      "name": "earth2moon",
+      "skillFile": "skills/earth2moon/SKILL.md",
+      "fixturesDir": "skills/earth2moon/fixtures"
+    },
+    {
       "name": "celestial-cbaxes-rotation",
       "skillFile": "skills/celestial-cbaxes-rotation/SKILL.md",
       "fixturesDir": "skills/celestial-cbaxes-rotation/fixtures"

@@ -1,0 +1,14 @@
+{
+  "FsdLon": 111.01,
+  "FsdLat": 19.7,
+  "IsJiang": true,
+  "MinDtHx": 3000,
+  "TliEpoch": "2029-07-17T04:00:00.000Z",
+  "Tof": 72,
+  "TliAltitude": 170,
+  "TliInclination": 45,
+  "TliFPA": 0,
+  "TliOutNorth": 1,
+  "LoiAlt": 200,
+  "LoiBtheta": 0
+}

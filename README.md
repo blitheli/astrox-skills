@@ -67,6 +67,7 @@ curl "http://astrox.cn:8765/city?cityName=Beijing"
 | [`lambert`](skills/lambert/SKILL.md) | Lambert 问题: 始末位置与飞行时间 → 速度增量 (DV1、DV2) |
 | [`celestial-transfer`](skills/celestial-transfer/SKILL.md) | 行星/小行星间 Lambert 转移 (日心系) |
 | [`celestial-transfer-dsm`](skills/celestial-transfer-dsm/SKILL.md) | 行星/小行星间带一次深空机动(1-DSM)的转移 (日心系) |
+| [`earth2moon`](skills/earth2moon/SKILL.md) | 地月/月地转移轨道计算: TLI 高度/倾角/FPA 与近月点高度/Btheta;可选发射点约束 (`POST /Earth2Moon/...`) |
 | [`rocket-trajectory-optim`](skills/rocket-trajectory-optim/SKILL.md) | 多级火箭弹道优化 (默认 API: `http://www.astrox.cn:8764`) |
 
 ### 轨道根数 ↔ 状态向量

@@ -48,7 +48,7 @@ description: 运行轨道机动序列(MCS),功能与 STK Astrogator 基本一致
 | `InitialState`      | 设置飞行器初始轨道与质量 | `InitialState`(AgVAState), `Results`                  |
 | `Propagate`         | 轨道递推至终止条件    | `PropagatorName`, `StopConditions`, `Results`         |
 | `ManeuverImpulsive` | 瞬时速度增量机动     | `AttitudeControl`, `UpdateMass`                       |
-| `ManeuverFinite`    | 有限时长推力机动     | `AttitudeControl`, `PropagatorName`, `StopConditions` |
+| `ManeuverFinite`    | 有限时长推力机动     | `AttitudeControl`, `PropagatorName`, `StopConditions`, `ThrustEfficiency`;微分修正自变量见下文 `FiniteMnvr.*` |
 | `TargetSequence`    | 目标序列(含微分修正)  | `Segments`, `Profiles`                                |
 | `Sequence`          | 嵌套子序列        | `Segments`                                            |
 | `Follow`            | 跟随 Leader 实体 | `LeaderName`                                          |
@@ -199,6 +199,32 @@ description: 运行轨道机动序列(MCS),功能与 STK Astrogator 基本一致
 
 
 微分修正自变量命名示例:`ImpulsiveMnvr.Cartesian.X`、`ImpulsiveMnvr.Spherical.Magnitude`;初始段自变量:`InitialState.Spherical.Right_Asc / Decl / VMag / Azimuth`、`InitialState.Cartesian.Vy`、`InitialState.Keplerian.sma` 等;递推段自变量:`StopConditions.<终止条件名>`(如 `StopConditions.Duration`)。环月机动使用 `VNC(Moon)`,`X < 0` 表示反速度方向制动。
+
+### 有限推力机动 (ManeuverFinite) 微分修正自变量
+
+`$type: "ManeuverFinite"` 段在微分修正 Profile 中的自变量名称形式为 `FiniteMnvr.***.**`(OpenAPI `AgVAMCSManeuverFinite.VariableNames`,2026-11-21 起接通方向与推力效率)。**笛卡尔分量是无量纲推力方向,计算前归一化,不是速度增量 m/s**(旧文档曾写成 m/s,已改正)。
+
+| 自变量 Name | 单位 / 含义 |
+| --- | --- |
+| `FiniteMnvr.StopConditions.Duration` | s。`Duration` 为终止条件名称时的积分时长 |
+| `FiniteMnvr.StopConditions.(终止条件名称)` | `Duration`→积分时长(s);`Epoch`→历元字符串;`Scalar`→与该终止条件相同的数值 |
+| `FiniteMnvr.Cartesian.X` / `Y` / `Z` | 无量纲。推力方向在 `ThrustAxes` 下的笛卡尔分量;计算前归一化 |
+| `FiniteMnvr.Spherical.Azimuth` | deg。自 +X 朝 +Y |
+| `FiniteMnvr.Spherical.Elevation` | deg。自 XY 平面朝 +Z |
+| `FiniteMnvr.Spherical.Magnitude` | 无量纲。归一化后绝对值不改变推力大小;负值使推力反向 |
+| `FiniteMnvr.ThrustEfficiency` | 无量纲,`1` 为额定;同时缩放推力和燃料流量 |
+
+要点:
+
+- **同一段只使用 Cartesian 或 Spherical 其中一种方向自变量**;混用时接口返回失败,`Message` 含「不能同时使用 Cartesian 与 Spherical」。
+- 段上也可直接设 `ThrustEfficiency`(缺省 `1.0`);微分修正可把 `FiniteMnvr.ThrustEfficiency` 当作自变量写回。
+- **交会约束不是自变量**,写在微分修正 `Results` 里;父段 `Results` 使用 `Epoch`、`Duration` 或 `PointElement` 的 `X,Y,Z,Vx,Vy,Vz`。
+- 递推段(非有限推力)的时长自变量仍是 `StopConditions.Duration`(无 `FiniteMnvr.` 前缀),与脉冲/有限推力段命名区分。
+
+上游参考(ASTROX.AeroSpace.Tests/Astrogator/Target,2026-11-21):
+
+- `FiniteMnvrDirectionVariable_261121.cs`:分别验证 Cartesian/Spherical 方向、`Spherical.Magnitude` 反向、`ThrustEfficiency`、Duration 与 PointElement 位置/速度约束。
+- `FiniteMnvr2020JrRendezvous_261121.cs`:2020 JR 有限推力交会。控制量=`FiniteMnvr.Spherical.Azimuth`/`Elevation`(Burn1、Burn2)、`FiniteMnvr.StopConditions.Duration`(Burn1、Burn2)、Coast 的 `StopConditions.Duration`;约束=到达 `Epoch` 与 `PointElement` 的 X/Y/Z/Vx/Vy/Vz。初值由 Lambert 在运行时生成,本仓库不另造大型 JSON fixture。
 
 ### TargetSequence / DifferentialCorrector
 
@@ -500,6 +526,8 @@ curl "${BASE_URL}/Astrogator/RunMCS" \
 | `mcs-maneuver-finite-along-velocity.json` | 沿速度有限推力(自定义 Propagator + EngineModel) |
 | `mcs-maneuver-finite-thrust-vector.json`  | VNC 推力方向有限推力(缺省质点积分器)                 |
 
+有限推力微分修正自变量见上文「有限推力机动 (ManeuverFinite) 微分修正自变量」。方向/效率/交会类 Target 用例见上游 `raw` 对应的 AeroSpace 测试 `FiniteMnvrDirectionVariable_261121`、`FiniteMnvr2020JrRendezvous_261121`(初值运行时生成,未入库 fixture)。
+
 
 ### TargetSequence(目标序列/微分修正)
 
@@ -556,7 +584,7 @@ curl "${BASE_URL}/Astrogator/RunMCS" \
 | `Propagate/`         | 各中心天体/积分器/终止条件;含地月转移 `E2M_Duration_230613`, `E2M_RMag_TrueAnomaly_230619`, `HpopCislunar_RMag/Epoch/Anomaly2_*`,环月 `Moon_Hpop_De430_250306`, `Moon_NonSphere_250306`,平动点 `EarthMoonL1_250704`, `EarthMoonL2_250704`, `EarthMoonLibration_250702` |
 | `ManeuverImpulsive/` | 脉冲机动姿态(ThrustVector VNC/VVLH/J2000/VNC(Moon)/VVLH(Moon)/LVLH(Moon)、VelocityVector 等) |
 | `Maneuver/`          | 有限推力机动                                               |
-| `Target/`            | 微分修正(霍曼、地月 E2M、L1/L2 Halo、DRO 等);含 `E2M_DeltaDecRA_250328`, `E2M_BPlane_250612`, `E2M_MoonBrake_250616(-2)`, `EarthMoonL1_250704`, `EarthMoonL2_250704`, `EarthMoonLibration_250702` |
+| `Target/`            | 微分修正(霍曼、地月 E2M、L1/L2 Halo、DRO、有限推力方向/交会等);含 `E2M_DeltaDecRA_250328`, `E2M_BPlane_250612`, `E2M_MoonBrake_250616(-2)`, `EarthMoonL1_250704`, `EarthMoonL2_250704`, `EarthMoonLibration_250702`, `FiniteMnvrDirectionVariable_261121`, `FiniteMnvr2020JrRendezvous_261121` |
 | `Follow/`            | 跟随 Leader 实体(含 TwoBody 定义)                           |
 
 
