@@ -3,7 +3,7 @@
   "info": {
     "title": "ASTROX Web API(.Net 10)",
     "description": "航天算法库(blitheli)",
-    "version": "2026-11-16"
+    "version": "2026-12-10"
   },
   "servers": [
     {
@@ -1941,6 +1941,108 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReportPercentCoverage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Earth2Moon/E2M_AltFpaInc_AltBtheta": {
+      "post": {
+        "tags": [
+          "Earth2Moon"
+        ],
+        "summary": "地月转移轨道计算(TLI倾角, 近月点高度与Btheta)",
+        "description": "对应库函数 E2MBase.E2M_AltFpaInc_AltBtheta。已知TLI点高度、轨道倾角、FPA，LOI(近月点)处高度、Btheta，计算地月转移轨道。<br>tof&gt;0: 地月转移; tof&lt;0: 月地转移。<br>内部缺省使用JPL DE430历表(接口调用前加载)。<br>返回 E2MResults: 各特征点历元(UTCG)、地心/月心惯性系位置速度、全程轨迹ListT/ListRV、优化过程ListX/ListFvalue，以及GetDic()参数字典。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2M_AltFpaInc_AltBtheta_Input"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2M_AltFpaInc_AltBtheta_Input"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2M_AltFpaInc_AltBtheta_Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2M_Output"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2M_Output"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2M_Output"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Earth2Moon/E2M_AltFpaInc_AltBtheta_Launch": {
+      "post": {
+        "tags": [
+          "Earth2Moon"
+        ],
+        "summary": "考虑发射点约束的地月转移轨道计算(TLI倾角, 近月点高度与Btheta)",
+        "description": "对应库函数 E2MBase.E2M_AltFpaInc_AltBtheta_Launch。在 E2M_AltFpaInc_AltBtheta 基础上，根据发射点经纬度、升降轨发射与最短滑行时长修正发射时刻和TLI时刻，并用二体圆轨道补充FSD→TLI段。<br>要求 tof&gt;0(地月转移)。<br>内部缺省使用JPL DE430历表(接口调用前加载)。<br>返回 E2MResults: 各特征点历元(UTCG)、地心/月心惯性系位置速度、全程轨迹ListT/ListRV、优化过程ListX/ListFvalue，以及GetDic()参数字典。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2M_AltFpaInc_AltBtheta_Launch_Input"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2M_AltFpaInc_AltBtheta_Launch_Input"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2M_AltFpaInc_AltBtheta_Launch_Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2M_Output"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2M_Output"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2M_Output"
                 }
               }
             }
@@ -4555,10 +4657,10 @@
             "$ref": "#/components/schemas/AgOrientationOrientationAzEl"
           },
           {
-            "$ref": "#/components/schemas/AgOrientationOrientationQuaternion"
+            "$ref": "#/components/schemas/AgOrientationOrientationEulerAngles"
           },
           {
-            "$ref": "#/components/schemas/AgOrientationOrientationEulerAngles"
+            "$ref": "#/components/schemas/AgOrientationOrientationQuaternion"
           }
         ],
         "description": "指向接口  <br>具体实现类:  <br>-OrientationAzEl(\"$type\":\"AzEl\")  <br>-OrientationQuaternion(\"$type\":\"Quaternion\")  <br>-OrientationEulerAngles(\"$type\":\"EulerAngles\")  <br>",
@@ -4566,8 +4668,8 @@
           "propertyName": "$type",
           "mapping": {
             "AzEl": "#/components/schemas/AgOrientationOrientationAzEl",
-            "Quaternion": "#/components/schemas/AgOrientationOrientationQuaternion",
-            "EulerAngles": "#/components/schemas/AgOrientationOrientationEulerAngles"
+            "EulerAngles": "#/components/schemas/AgOrientationOrientationEulerAngles",
+            "Quaternion": "#/components/schemas/AgOrientationOrientationQuaternion"
           }
         }
       },
@@ -4648,8 +4750,8 @@
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "Rectangular": "#/components/schemas/AgSensorRectangularSensor",
-            "Conic": "#/components/schemas/AgSensorConicSensor"
+            "Conic": "#/components/schemas/AgSensorConicSensor",
+            "Rectangular": "#/components/schemas/AgSensorRectangularSensor"
           }
         }
       },
@@ -4716,26 +4818,26 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteAntiVelocityVector"
+            "$ref": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteVelocityVector"
           },
           {
             "$ref": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteAttitude"
           },
           {
-            "$ref": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteThrustVector"
+            "$ref": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteAntiVelocityVector"
           },
           {
-            "$ref": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteVelocityVector"
+            "$ref": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteThrustVector"
           }
         ],
         "description": "瞬时脉冲机动姿态控制参数接口",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "AntiVelocityVector": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteAntiVelocityVector",
+            "VelocityVector": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteVelocityVector",
             "Attitude": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteAttitude",
-            "ThrustVector": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteThrustVector",
-            "VelocityVector": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteVelocityVector"
+            "AntiVelocityVector": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteAntiVelocityVector",
+            "ThrustVector": "#/components/schemas/AgVAAttitudeControlFiniteAgVAAttitudeControlFiniteThrustVector"
           }
         }
       },
@@ -5010,26 +5112,26 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveThrustVector"
+            "$ref": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveAttitude"
+          },
+          {
+            "$ref": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveAntiVelocityVector"
           },
           {
             "$ref": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveVelocityVector"
           },
           {
-            "$ref": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveAttitude"
-          },
-          {
-            "$ref": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveAntiVelocityVector"
+            "$ref": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveThrustVector"
           }
         ],
         "description": "瞬时脉冲机动姿态控制参数接口",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "ThrustVector": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveThrustVector",
-            "VelocityVector": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveVelocityVector",
             "Attitude": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveAttitude",
-            "AntiVelocityVector": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveAntiVelocityVector"
+            "AntiVelocityVector": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveAntiVelocityVector",
+            "VelocityVector": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveVelocityVector",
+            "ThrustVector": "#/components/schemas/AgVAAttitudeControlImpulsiveAgVAAttitudeControlImpulsiveThrustVector"
           }
         }
       },
@@ -5564,26 +5666,26 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgVAElementAgVAElementKeplerian"
-          },
-          {
-            "$ref": "#/components/schemas/AgVAElementAgVAElementTargetVectorOutgoingAsymptote"
-          },
-          {
             "$ref": "#/components/schemas/AgVAElementAgVAElementCartesian"
           },
           {
+            "$ref": "#/components/schemas/AgVAElementAgVAElementKeplerian"
+          },
+          {
             "$ref": "#/components/schemas/AgVAElementAgVAElementSpherical"
+          },
+          {
+            "$ref": "#/components/schemas/AgVAElementAgVAElementTargetVectorOutgoingAsymptote"
           }
         ],
         "description": "轨道参数基类",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "Keplerian": "#/components/schemas/AgVAElementAgVAElementKeplerian",
-            "TargetVecOut": "#/components/schemas/AgVAElementAgVAElementTargetVectorOutgoingAsymptote",
             "Cartesian": "#/components/schemas/AgVAElementAgVAElementCartesian",
-            "Spherical": "#/components/schemas/AgVAElementAgVAElementSpherical"
+            "Keplerian": "#/components/schemas/AgVAElementAgVAElementKeplerian",
+            "Spherical": "#/components/schemas/AgVAElementAgVAElementSpherical",
+            "TargetVecOut": "#/components/schemas/AgVAElementAgVAElementTargetVectorOutgoingAsymptote"
           }
         }
       },
@@ -6261,7 +6363,7 @@
         "properties": {
           "VariableNames": {
             "type": "string",
-            "description": "段的所有自变量名称(用于微分修正Profile的自变量名称),自变量名称形式为\"FiniteMnvr.***.**\",具体如下:<br>StopConditions.Duration: Duration为终止条件名称, 积分时长(单位:s) <br>Cartesian.X(Y,Z): 推力方向的笛卡尔XYZ分量(单位: m/s) <br>Spherical.Azimuth: 推力方向方位角(单位: 度)<br>Spherical.Elevation: 推力方向仰角(单位: 度))]"
+            "description": "段的所有自变量名称(用于微分修正Profile的自变量名称),自变量名称形式为\"FiniteMnvr.***.**\",具体如下:<br>StopConditions.Duration: Duration为终止条件名称, 积分时长(单位:s) <br>StopConditions.(终止条件名称): Duration为积分时长(单位:s)；Epoch为历元字符串；Scalar为与该终止条件相同的数值 <br>Cartesian.X(Y,Z): 推力方向在 ThrustAxes 下的笛卡尔分量(无量纲)。方向在计算前归一化，不是速度增量 m/s <br>Spherical.Azimuth: 推力方向方位角，自 +X 朝 +Y(单位: 度)<br>Spherical.Elevation: 推力方向仰角，自 XY 平面朝 +Z(单位: 度)<br>Spherical.Magnitude: 推力方向矢量大小(无量纲)。归一化后绝对值不改变推力大小；负值使推力反向 <br>ThrustEfficiency: 推力效率(无量纲，1为额定)，同时缩放推力和燃料流量 <br>同一段只使用 Cartesian 或 Spherical 其中一种方向自变量。<br>交会约束不是自变量，写在微分修正 Results 里，父段的 Results 使用 Epoch、Duration 或 PointElement(X,Y,Z,Vx,Vy,Vz)"
           },
           "AttitudeControl": {
             "description": "姿态控制参数",
@@ -6476,46 +6578,46 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSTargetSequence"
-          },
-          {
-            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSFollow"
-          },
-          {
-            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSManeuverFinite"
+            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSInitialState"
           },
           {
             "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSLaunch"
           },
           {
-            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSPropagate"
+            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSManeuverImpulsive"
           },
           {
-            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSInitialState"
+            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSTargetSequence"
+          },
+          {
+            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSSequence"
+          },
+          {
+            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSFollow"
           },
           {
             "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSStop"
           },
           {
-            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSManeuverImpulsive"
+            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSPropagate"
           },
           {
-            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSSequence"
+            "$ref": "#/components/schemas/AgVAMCSSegmentAgVAMCSManeuverFinite"
           }
         ],
         "description": "Astrogator段的基类",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "TargetSequence": "#/components/schemas/AgVAMCSSegmentAgVAMCSTargetSequence",
-            "Follow": "#/components/schemas/AgVAMCSSegmentAgVAMCSFollow",
-            "ManeuverFinite": "#/components/schemas/AgVAMCSSegmentAgVAMCSManeuverFinite",
-            "Launch": "#/components/schemas/AgVAMCSSegmentAgVAMCSLaunch",
-            "Propagate": "#/components/schemas/AgVAMCSSegmentAgVAMCSPropagate",
             "InitialState": "#/components/schemas/AgVAMCSSegmentAgVAMCSInitialState",
-            "Stop": "#/components/schemas/AgVAMCSSegmentAgVAMCSStop",
+            "Launch": "#/components/schemas/AgVAMCSSegmentAgVAMCSLaunch",
             "ManeuverImpulsive": "#/components/schemas/AgVAMCSSegmentAgVAMCSManeuverImpulsive",
-            "Sequence": "#/components/schemas/AgVAMCSSegmentAgVAMCSSequence"
+            "TargetSequence": "#/components/schemas/AgVAMCSSegmentAgVAMCSTargetSequence",
+            "Sequence": "#/components/schemas/AgVAMCSSegmentAgVAMCSSequence",
+            "Follow": "#/components/schemas/AgVAMCSSegmentAgVAMCSFollow",
+            "Stop": "#/components/schemas/AgVAMCSSegmentAgVAMCSStop",
+            "Propagate": "#/components/schemas/AgVAMCSSegmentAgVAMCSPropagate",
+            "ManeuverFinite": "#/components/schemas/AgVAMCSSegmentAgVAMCSManeuverFinite"
           }
         }
       },
@@ -6817,7 +6919,7 @@
           },
           "VariableNames": {
             "type": "string",
-            "description": "段的所有自变量名称(用于微分修正Profile的自变量名称),自变量名称形式为\"FiniteMnvr.***.**\",具体如下:<br>StopConditions.Duration: Duration为终止条件名称, 积分时长(单位:s) <br>Cartesian.X(Y,Z): 推力方向的笛卡尔XYZ分量(单位: m/s) <br>Spherical.Azimuth: 推力方向方位角(单位: 度)<br>Spherical.Elevation: 推力方向仰角(单位: 度))]"
+            "description": "段的所有自变量名称(用于微分修正Profile的自变量名称),自变量名称形式为\"FiniteMnvr.***.**\",具体如下:<br>StopConditions.Duration: Duration为终止条件名称, 积分时长(单位:s) <br>StopConditions.(终止条件名称): Duration为积分时长(单位:s)；Epoch为历元字符串；Scalar为与该终止条件相同的数值 <br>Cartesian.X(Y,Z): 推力方向在 ThrustAxes 下的笛卡尔分量(无量纲)。方向在计算前归一化，不是速度增量 m/s <br>Spherical.Azimuth: 推力方向方位角，自 +X 朝 +Y(单位: 度)<br>Spherical.Elevation: 推力方向仰角，自 XY 平面朝 +Z(单位: 度)<br>Spherical.Magnitude: 推力方向矢量大小(无量纲)。归一化后绝对值不改变推力大小；负值使推力反向 <br>ThrustEfficiency: 推力效率(无量纲，1为额定)，同时缩放推力和燃料流量 <br>同一段只使用 Cartesian 或 Spherical 其中一种方向自变量。<br>交会约束不是自变量，写在微分修正 Results 里，父段的 Results 使用 Epoch、Duration 或 PointElement(X,Y,Z,Vx,Vy,Vz)"
           },
           "AttitudeControl": {
             "description": "姿态控制参数",
@@ -7485,30 +7587,30 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgVAStoppingConditionElementAgVADurationStoppingCondition"
-          },
-          {
             "$ref": "#/components/schemas/AgVAStoppingConditionElementAgVAScalarStoppingCondition"
-          },
-          {
-            "$ref": "#/components/schemas/AgVAStoppingConditionElementAgVAEpochStoppingCondition"
           },
           {
             "$ref": "#/components/schemas/AgVAStoppingConditionElementAgVAApoapsisStoppingCondition"
           },
           {
+            "$ref": "#/components/schemas/AgVAStoppingConditionElementAgVADurationStoppingCondition"
+          },
+          {
             "$ref": "#/components/schemas/AgVAStoppingConditionElementAgVAPeriapsisStoppingCondition"
+          },
+          {
+            "$ref": "#/components/schemas/AgVAStoppingConditionElementAgVAEpochStoppingCondition"
           }
         ],
         "description": "轨道递推终止条件接口",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "Duration": "#/components/schemas/AgVAStoppingConditionElementAgVADurationStoppingCondition",
             "Scalar": "#/components/schemas/AgVAStoppingConditionElementAgVAScalarStoppingCondition",
-            "Epoch": "#/components/schemas/AgVAStoppingConditionElementAgVAEpochStoppingCondition",
             "Apoapsis": "#/components/schemas/AgVAStoppingConditionElementAgVAApoapsisStoppingCondition",
-            "Periapsis": "#/components/schemas/AgVAStoppingConditionElementAgVAPeriapsisStoppingCondition"
+            "Duration": "#/components/schemas/AgVAStoppingConditionElementAgVADurationStoppingCondition",
+            "Periapsis": "#/components/schemas/AgVAStoppingConditionElementAgVAPeriapsisStoppingCondition",
+            "Epoch": "#/components/schemas/AgVAStoppingConditionElementAgVAEpochStoppingCondition"
           }
         }
       },
@@ -8297,25 +8399,7 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarSphericalElement"
-          },
-          {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarPointElement"
-          },
-          {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarDeltaSphericalElement"
-          },
-          {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarModifiedKeplerianElement"
-          },
-          {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarRelative"
-          },
-          {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarCartographic"
-          },
-          {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarKeplerianElement"
+            "$ref": "#/components/schemas/CalcScalarCalcScalarBPlane"
           },
           {
             "$ref": "#/components/schemas/CalcScalarCalcScalarEpoch"
@@ -8324,23 +8408,41 @@
             "$ref": "#/components/schemas/CalcScalarCalcScalarDuration"
           },
           {
-            "$ref": "#/components/schemas/CalcScalarCalcScalarBPlane"
+            "$ref": "#/components/schemas/CalcScalarCalcScalarCartographic"
+          },
+          {
+            "$ref": "#/components/schemas/CalcScalarCalcScalarModifiedKeplerianElement"
+          },
+          {
+            "$ref": "#/components/schemas/CalcScalarCalcScalarPointElement"
+          },
+          {
+            "$ref": "#/components/schemas/CalcScalarCalcScalarSphericalElement"
+          },
+          {
+            "$ref": "#/components/schemas/CalcScalarCalcScalarDeltaSphericalElement"
+          },
+          {
+            "$ref": "#/components/schemas/CalcScalarCalcScalarRelative"
+          },
+          {
+            "$ref": "#/components/schemas/CalcScalarCalcScalarKeplerianElement"
           }
         ],
         "description": "标量计算对象(可用于轨道积分终止条件、段Results参数设置)",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "SphericalElement": "#/components/schemas/CalcScalarCalcScalarSphericalElement",
-            "PointElement": "#/components/schemas/CalcScalarCalcScalarPointElement",
-            "DeltaSpherical": "#/components/schemas/CalcScalarCalcScalarDeltaSphericalElement",
-            "ModifiedKeplerianElement": "#/components/schemas/CalcScalarCalcScalarModifiedKeplerianElement",
-            "Relative": "#/components/schemas/CalcScalarCalcScalarRelative",
-            "Cartographic": "#/components/schemas/CalcScalarCalcScalarCartographic",
-            "KeplerianElement": "#/components/schemas/CalcScalarCalcScalarKeplerianElement",
+            "BPlane": "#/components/schemas/CalcScalarCalcScalarBPlane",
             "Epoch": "#/components/schemas/CalcScalarCalcScalarEpoch",
             "Duration": "#/components/schemas/CalcScalarCalcScalarDuration",
-            "BPlane": "#/components/schemas/CalcScalarCalcScalarBPlane"
+            "Cartographic": "#/components/schemas/CalcScalarCalcScalarCartographic",
+            "ModifiedKeplerianElement": "#/components/schemas/CalcScalarCalcScalarModifiedKeplerianElement",
+            "PointElement": "#/components/schemas/CalcScalarCalcScalarPointElement",
+            "SphericalElement": "#/components/schemas/CalcScalarCalcScalarSphericalElement",
+            "DeltaSpherical": "#/components/schemas/CalcScalarCalcScalarDeltaSphericalElement",
+            "Relative": "#/components/schemas/CalcScalarCalcScalarRelative",
+            "KeplerianElement": "#/components/schemas/CalcScalarCalcScalarKeplerianElement"
           }
         }
       },
@@ -8360,7 +8462,7 @@
           },
           "ComponentName": {
             "type": "string",
-            "description": "参数名称,具体为：<br>BDotR: B平面矢量R分量(单位:m),Dimension:Distance <br>BDotT: B平面矢量T分量(单位:m),Dimension:Distance <br>"
+            "description": "参数名称,具体为：<br>BDotR: B平面矢量R分量(单位:m),Dimension:Distance <br>BDotT: B平面矢量T分量(单位:m),Dimension:Distance <br>BTheta: B平面角 atan2(B.R, B.T)(单位:deg, 与T矢量夹角, 向R为正), Dimension:Angle <br>"
           },
           "Mu": {
             "description": "中心天体对应的引力常数(m^3/s^2)",
@@ -9886,7 +9988,7 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHMoon"
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCMoon"
           },
           {
             "$ref": "#/components/schemas/CrdnAxesCzmlOrientation"
@@ -9901,27 +10003,6 @@
             "$ref": "#/components/schemas/CrdnAxesCrdnAxesVVLHEarth"
           },
           {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVVLHMoon"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVVLHSun"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHSun"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVVLHMars"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCEarth"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHEarth"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHCBF"
-          },
-          {
             "$ref": "#/components/schemas/CrdnAxesCrdnAxesFixedAtEpoch"
           },
           {
@@ -9931,56 +10012,77 @@
             "$ref": "#/components/schemas/CrdnAxesCrdnAxesComposite"
           },
           {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesFixed"
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVVLHMoon"
           },
           {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCMars"
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVVLHSun"
           },
           {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHMars"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCSun"
-          },
-          {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCMoon"
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVVLHMars"
           },
           {
             "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLH"
           },
           {
-            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCCBF"
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHCBF"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHEarth"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHMoon"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHSun"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesLVLHMars"
           },
           {
             "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNC"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCMars"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCSun"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCEarth"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesVNCCBF"
+          },
+          {
+            "$ref": "#/components/schemas/CrdnAxesCrdnAxesFixed"
           }
         ],
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "LVLH(Moon)": "#/components/schemas/CrdnAxesCrdnAxesLVLHMoon",
+            "VNC(Moon)": "#/components/schemas/CrdnAxesCrdnAxesVNCMoon",
             "CzmlOrientation": "#/components/schemas/CrdnAxesCzmlOrientation",
             "VVLH": "#/components/schemas/CrdnAxesCrdnAxesVVLH",
             "VVLH(CBF)": "#/components/schemas/CrdnAxesCrdnAxesVVLHCBF",
             "VVLH(Earth)": "#/components/schemas/CrdnAxesCrdnAxesVVLHEarth",
-            "VVLH(Moon)": "#/components/schemas/CrdnAxesCrdnAxesVVLHMoon",
-            "VVLH(Sun)": "#/components/schemas/CrdnAxesCrdnAxesVVLHSun",
-            "LVLH(Sun)": "#/components/schemas/CrdnAxesCrdnAxesLVLHSun",
-            "VVLH(Mars)": "#/components/schemas/CrdnAxesCrdnAxesVVLHMars",
-            "VNC(Earth)": "#/components/schemas/CrdnAxesCrdnAxesVNCEarth",
-            "LVLH(Earth)": "#/components/schemas/CrdnAxesCrdnAxesLVLHEarth",
-            "LVLH(CBF)": "#/components/schemas/CrdnAxesCrdnAxesLVLHCBF",
             "FixedAtEpoch": "#/components/schemas/CrdnAxesCrdnAxesFixedAtEpoch",
             "AlignedAndConstrained": "#/components/schemas/CrdnAxesCrdnAxesAlignedAndConstrained",
             "Composite": "#/components/schemas/CrdnAxesCrdnAxesComposite",
-            "Fixed": "#/components/schemas/CrdnAxesCrdnAxesFixed",
-            "VNC(Mars)": "#/components/schemas/CrdnAxesCrdnAxesVNCMars",
-            "LVLH(Mars)": "#/components/schemas/CrdnAxesCrdnAxesLVLHMars",
-            "VNC(Sun)": "#/components/schemas/CrdnAxesCrdnAxesVNCSun",
-            "VNC(Moon)": "#/components/schemas/CrdnAxesCrdnAxesVNCMoon",
+            "VVLH(Moon)": "#/components/schemas/CrdnAxesCrdnAxesVVLHMoon",
+            "VVLH(Sun)": "#/components/schemas/CrdnAxesCrdnAxesVVLHSun",
+            "VVLH(Mars)": "#/components/schemas/CrdnAxesCrdnAxesVVLHMars",
             "LVLH": "#/components/schemas/CrdnAxesCrdnAxesLVLH",
+            "LVLH(CBF)": "#/components/schemas/CrdnAxesCrdnAxesLVLHCBF",
+            "LVLH(Earth)": "#/components/schemas/CrdnAxesCrdnAxesLVLHEarth",
+            "LVLH(Moon)": "#/components/schemas/CrdnAxesCrdnAxesLVLHMoon",
+            "LVLH(Sun)": "#/components/schemas/CrdnAxesCrdnAxesLVLHSun",
+            "LVLH(Mars)": "#/components/schemas/CrdnAxesCrdnAxesLVLHMars",
+            "VNC": "#/components/schemas/CrdnAxesCrdnAxesVNC",
+            "VNC(Mars)": "#/components/schemas/CrdnAxesCrdnAxesVNCMars",
+            "VNC(Sun)": "#/components/schemas/CrdnAxesCrdnAxesVNCSun",
+            "VNC(Earth)": "#/components/schemas/CrdnAxesCrdnAxesVNCEarth",
             "VNC(CBF)": "#/components/schemas/CrdnAxesCrdnAxesVNCCBF",
-            "VNC": "#/components/schemas/CrdnAxesCrdnAxesVNC"
+            "Fixed": "#/components/schemas/CrdnAxesCrdnAxesFixed"
           }
         }
       },
@@ -11425,6 +11527,244 @@
         },
         "description": "碎片解体生成相关参数信息(速度大小、面值比皆一致)"
       },
+      "E2M_AltFpaInc_AltBtheta_Input": {
+        "type": "object",
+        "properties": {
+          "TliEpoch": {
+            "type": "string",
+            "description": "TLI历元时刻(UTCG)(\"yyyy-MM-ddTHH:mm:ss.fffZ\")",
+            "default": "2029-07-17T04:00:00.000Z"
+          },
+          "Tof": {
+            "description": "地月飞行时间(hour)，>0: 地月转移; <0: 月地转移",
+            "format": "double",
+            "default": 72
+          },
+          "TliAltitude": {
+            "description": "TLI处高度(km)",
+            "format": "double",
+            "default": 170
+          },
+          "TliInclination": {
+            "description": "TLI处轨道倾角(deg)",
+            "format": "double",
+            "default": 45
+          },
+          "TliFPA": {
+            "description": "TLI处FPA(deg)",
+            "format": "double",
+            "default": 0
+          },
+          "TliOutNorth": {
+            "type": "integer",
+            "description": "1：北半球出发，升轨；-1：南半球出发，降轨",
+            "format": "int32",
+            "default": 1
+          },
+          "LoiAlt": {
+            "description": "近月处高度(km)",
+            "format": "double",
+            "default": 200
+          },
+          "LoiBtheta": {
+            "description": "近月处Btheta(deg)",
+            "format": "double",
+            "default": 0
+          }
+        },
+        "description": "地月转移轨道计算输入(E2MBase.E2M_AltFpaInc_AltBtheta)"
+      },
+      "E2M_AltFpaInc_AltBtheta_Launch_Input": {
+        "type": "object",
+        "properties": {
+          "FsdLon": {
+            "description": "发射点经度(deg)",
+            "format": "double",
+            "default": 111.01000000000001
+          },
+          "FsdLat": {
+            "description": "发射点纬度(deg)",
+            "format": "double",
+            "default": 19.699999999999999
+          },
+          "IsJiang": {
+            "type": "boolean",
+            "description": "True:降轨发射",
+            "default": true
+          },
+          "MinDtHx": {
+            "description": "从TLI点往后推的时长(s)，包含滑行段和火箭主动段时长",
+            "format": "double",
+            "default": 3000
+          },
+          "TliEpoch": {
+            "type": "string",
+            "description": "TLI历元时刻(UTCG)(\"yyyy-MM-ddTHH:mm:ss.fffZ\")",
+            "default": "2029-07-17T04:00:00.000Z"
+          },
+          "Tof": {
+            "description": "地月飞行时间(hour)，>0: 地月转移; <0: 月地转移",
+            "format": "double",
+            "default": 72
+          },
+          "TliAltitude": {
+            "description": "TLI处高度(km)",
+            "format": "double",
+            "default": 170
+          },
+          "TliInclination": {
+            "description": "TLI处轨道倾角(deg)",
+            "format": "double",
+            "default": 45
+          },
+          "TliFPA": {
+            "description": "TLI处FPA(deg)",
+            "format": "double",
+            "default": 0
+          },
+          "TliOutNorth": {
+            "type": "integer",
+            "description": "1：北半球出发，升轨；-1：南半球出发，降轨",
+            "format": "int32",
+            "default": 1
+          },
+          "LoiAlt": {
+            "description": "近月处高度(km)",
+            "format": "double",
+            "default": 200
+          },
+          "LoiBtheta": {
+            "description": "近月处Btheta(deg)",
+            "format": "double",
+            "default": 0
+          }
+        },
+        "description": "考虑发射点约束的地月转移轨道计算输入(E2MBase.E2M_AltFpaInc_AltBtheta_Launch)"
+      },
+      "E2M_Output": {
+        "type": "object",
+        "properties": {
+          "IsMCSSuccess": {
+            "type": "boolean",
+            "description": "是否运行成功(E2MResults.IsMCSSuccess)"
+          },
+          "Message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "相关信息(E2MResults.Message)"
+          },
+          "EpochFSD": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "地球发射点(或着陆点)的历元时刻(UTCG)，未计算时不输出"
+          },
+          "EpochTLI": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "TLI处历元时刻(UTCG)"
+          },
+          "EpochLOI": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "月球近月点时刻(UTCG)"
+          },
+          "EpochLLO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "LOI点往前或往后递推一段时长的历元时刻(UTCG)，未计算时不输出"
+          },
+          "RV_FSD": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "description": "EpochFSD时刻，地心惯性系：位置、速度[x,y,z,vx,vy,vz](m,m/s)"
+          },
+          "RV_TLI": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "description": "TLI处，地心惯性系：位置速度[x,y,z,vx,vy,vz](m,m/s)"
+          },
+          "RV_LOI": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "description": "LOI处，月心惯性系：位置、速度[x,y,z,vx,vy,vz](m,m/s)"
+          },
+          "RV_LLO": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "description": "EpochLLO时刻，月心惯性系：位置、速度[x,y,z,vx,vy,vz](m,m/s)"
+          },
+          "ListT": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "description": "地心惯性系下地月(或月地)转移轨道全程参数：时间数组(距EpochTLI秒数)"
+          },
+          "ListRV": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array"
+            },
+            "description": "地心惯性系下地月(或月地)转移轨道全程参数：位置、速度数组(m,m/s),与ListT时间点对应"
+          },
+          "ListX": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array"
+            },
+            "description": "优化过程中自变量"
+          },
+          "ListFvalue": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array"
+            },
+            "description": "优化过程中函数值"
+          },
+          "RootXF_Head": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "自变量、函数值表头"
+          },
+          "Params": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "E2MResults.GetDic(): FSD、TLI、LOI处参数字典(单位:km,km/s,deg)"
+          }
+        },
+        "description": "地月转移轨道计算结果输出(对应 E2MResults)"
+      },
       "ElevationMaskData": {
         "required": [
           "Azimuth",
@@ -11664,9 +12004,17 @@
             "description": "本数据的时间段（默认为null,CompositePositionProperty时使用）  <br>数据形式为：\"2023-11-06T04:10:00Z/2023-11-06T04:25:00Z\""
           },
           "cartesian": {
+            "type": [
+              "null",
+              "array"
+            ],
             "description": "位置数组[X, Y, Z](m),相对referenceFrame  <br>通常为多个点[Time, X, Y, Z, Time, X, Y, Z, ...],Time为历元秒"
           },
           "cartesianVelocity": {
+            "type": [
+              "null",
+              "array"
+            ],
             "description": "位置速度数组[X, Y, Z, dX, dY, dZ](m,m/s),相对referenceFrame  <br>通常为多个点[Time, X, Y, Z, dX, dY, dZ, Time, X, Y, Z, dX, dY, dZ, ...],Time为历元秒"
           }
         },
@@ -12672,30 +13020,30 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/IContraintConstraintSunExclusionAngle"
-          },
-          {
             "$ref": "#/components/schemas/IContraintConstraintMoonExclusionAngle"
-          },
-          {
-            "$ref": "#/components/schemas/IContraintConstraintAzElMask"
           },
           {
             "$ref": "#/components/schemas/IContraintConstraintElevationAngle"
           },
           {
             "$ref": "#/components/schemas/IContraintConstraintRange"
+          },
+          {
+            "$ref": "#/components/schemas/IContraintConstraintAzElMask"
+          },
+          {
+            "$ref": "#/components/schemas/IContraintConstraintSunExclusionAngle"
           }
         ],
         "description": "对象约束接口  <br>具体实现类:  <br>-ConstraintElevationAngle(\"$type\":\"ElevationAngle\")  <br>-ConstraintRange(\"$type\":\"Range\")  <br>-ConstraintAzElMask(\"$type\":\"AzElMask\")  <br>-ConstraintSunExclusionAngle(\"$type\":\"SunExclusionAngle\")  <br>-ConstraintMoonExclusionAngle(\"$type\":\"MoonExclusionAngle\")",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "SunExclusionAngle": "#/components/schemas/IContraintConstraintSunExclusionAngle",
             "MoonExclusionAngle": "#/components/schemas/IContraintConstraintMoonExclusionAngle",
-            "AzElMask": "#/components/schemas/IContraintConstraintAzElMask",
             "ElevationAngle": "#/components/schemas/IContraintConstraintElevationAngle",
-            "Range": "#/components/schemas/IContraintConstraintRange"
+            "Range": "#/components/schemas/IContraintConstraintRange",
+            "AzElMask": "#/components/schemas/IContraintConstraintAzElMask",
+            "SunExclusionAngle": "#/components/schemas/IContraintConstraintSunExclusionAngle"
           }
         }
       },
@@ -12847,26 +13195,26 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/ICoverageGridCoverageGridLatLonBounds"
+            "$ref": "#/components/schemas/ICoverageGridCovGridLatLonBounds"
           },
           {
             "$ref": "#/components/schemas/ICoverageGridCoverageGridGlobal"
           },
           {
-            "$ref": "#/components/schemas/ICoverageGridCovGridLatLonBounds"
+            "$ref": "#/components/schemas/ICoverageGridCoverageGridLatitudeBounds"
           },
           {
-            "$ref": "#/components/schemas/ICoverageGridCoverageGridLatitudeBounds"
+            "$ref": "#/components/schemas/ICoverageGridCoverageGridLatLonBounds"
           }
         ],
         "description": "覆盖分析中的网格定义接口  <br>参见派生类型(json反序列化时,最前面加$type:...)  <br>- CovGridLatLonBounds($type:CbLatLonBounds)  <br>- CoverageGridGlobal($type:Global)  <br>- CoverageGridLatitudeBounds($type:LatitudeBounds)  <br>- CoverageGridLatLonBounds($type:LatLonBounds)  <br>",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "LatLonBounds": "#/components/schemas/ICoverageGridCoverageGridLatLonBounds",
-            "Global": "#/components/schemas/ICoverageGridCoverageGridGlobal",
             "CbLatLonBounds": "#/components/schemas/ICoverageGridCovGridLatLonBounds",
-            "LatitudeBounds": "#/components/schemas/ICoverageGridCoverageGridLatitudeBounds"
+            "Global": "#/components/schemas/ICoverageGridCoverageGridGlobal",
+            "LatitudeBounds": "#/components/schemas/ICoverageGridCoverageGridLatitudeBounds",
+            "LatLonBounds": "#/components/schemas/ICoverageGridCoverageGridLatLonBounds"
           }
         }
       },
@@ -13205,7 +13553,10 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/IEntityPositionEntityPositionJ2"
+            "$ref": "#/components/schemas/IEntityPositionEntityPositionCzmlPositions"
+          },
+          {
+            "$ref": "#/components/schemas/IEntityPositionEntityPositionCzml"
           },
           {
             "$ref": "#/components/schemas/IEntityPositionEntityPositionSite"
@@ -13214,7 +13565,10 @@
             "$ref": "#/components/schemas/IEntityPositionEntityPositionTwoBody"
           },
           {
-            "$ref": "#/components/schemas/IEntityPositionEntityPositionSGP4"
+            "$ref": "#/components/schemas/IEntityPositionEntityPositionJ2"
+          },
+          {
+            "$ref": "#/components/schemas/IEntityPositionEntityPositionHPOP"
           },
           {
             "$ref": "#/components/schemas/IEntityPositionEntityPositionCentralBody"
@@ -13226,33 +13580,27 @@
             "$ref": "#/components/schemas/IEntityPositionEntityPositionSimpleAscent"
           },
           {
-            "$ref": "#/components/schemas/IEntityPositionEntityPositionHPOP"
+            "$ref": "#/components/schemas/IEntityPositionEntityPositionSGP4"
           },
           {
             "$ref": "#/components/schemas/IEntityPositionAstrogatorMCS"
-          },
-          {
-            "$ref": "#/components/schemas/IEntityPositionEntityPositionCzml"
-          },
-          {
-            "$ref": "#/components/schemas/IEntityPositionEntityPositionCzmlPositions"
           }
         ],
         "description": "对象位置参数接口(参见实现类)  <br>具体实现类:  <br>-EntityPositionSite(\"$type\":\"SitePosition\")  <br>-EntityPositionCzml(\"$type\":\"CzmlPosition\")  <br>-EntityPositionCzmlPositions(\"$type\":\"CzmlPositions\")  <br>-EntityPositionTwoBody(\"$type\":\"TwoBody\")  <br>-EntityPositionJ2(\"$type\":\"J2\")  <br>-EntityPositionSGP4(\"$type\":\"SGP4\")  <br>-EntityPositionCentralBody(\"$type\":\"CentralBody\") <br>-EntityPositionBallistic(\"$type\":\"Ballistic\") <br>-EntityPositionSimpleAscent(\"$type\":\"SimpleAscent\") <br>-EntityPositionHPOP(\"$type\":\"HPOP\") <br>-AstrogatorMCS(\"$type\":\"AstrogatorMCS\")",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "J2": "#/components/schemas/IEntityPositionEntityPositionJ2",
+            "CzmlPositions": "#/components/schemas/IEntityPositionEntityPositionCzmlPositions",
+            "CzmlPosition": "#/components/schemas/IEntityPositionEntityPositionCzml",
             "SitePosition": "#/components/schemas/IEntityPositionEntityPositionSite",
             "TwoBody": "#/components/schemas/IEntityPositionEntityPositionTwoBody",
-            "SGP4": "#/components/schemas/IEntityPositionEntityPositionSGP4",
+            "J2": "#/components/schemas/IEntityPositionEntityPositionJ2",
+            "HPOP": "#/components/schemas/IEntityPositionEntityPositionHPOP",
             "CentralBody": "#/components/schemas/IEntityPositionEntityPositionCentralBody",
             "Ballistic": "#/components/schemas/IEntityPositionEntityPositionBallistic",
             "SimpleAscent": "#/components/schemas/IEntityPositionEntityPositionSimpleAscent",
-            "HPOP": "#/components/schemas/IEntityPositionEntityPositionHPOP",
-            "AstrogatorMCS": "#/components/schemas/IEntityPositionAstrogatorMCS",
-            "CzmlPosition": "#/components/schemas/IEntityPositionEntityPositionCzml",
-            "CzmlPositions": "#/components/schemas/IEntityPositionEntityPositionCzmlPositions"
+            "SGP4": "#/components/schemas/IEntityPositionEntityPositionSGP4",
+            "AstrogatorMCS": "#/components/schemas/IEntityPositionAstrogatorMCS"
           }
         }
       },
@@ -13469,17 +13817,9 @@
             "description": "本数据的时间段（默认为null,CompositePositionProperty时使用）  <br>数据形式为：\"2023-11-06T04:10:00Z/2023-11-06T04:25:00Z\""
           },
           "cartesian": {
-            "type": [
-              "null",
-              "array"
-            ],
             "description": "位置数组[X, Y, Z](m),相对referenceFrame  <br>通常为多个点[Time, X, Y, Z, Time, X, Y, Z, ...],Time为历元秒"
           },
           "cartesianVelocity": {
-            "type": [
-              "null",
-              "array"
-            ],
             "description": "位置速度数组[X, Y, Z, dX, dY, dZ](m,m/s),相对referenceFrame  <br>通常为多个点[Time, X, Y, Z, dX, dY, dZ, Time, X, Y, Z, dX, dY, dZ, ...],Time为历元秒"
           }
         },
@@ -13917,18 +14257,18 @@
         "type": "object",
         "anyOf": [
           {
-            "$ref": "#/components/schemas/IGravityFunctionGravityFieldFunction"
+            "$ref": "#/components/schemas/IGravityFunctionTwoBodyFunction"
           },
           {
-            "$ref": "#/components/schemas/IGravityFunctionTwoBodyFunction"
+            "$ref": "#/components/schemas/IGravityFunctionGravityFieldFunction"
           }
         ],
         "description": "引力模型接口",
         "discriminator": {
           "propertyName": "$type",
           "mapping": {
-            "GravityField": "#/components/schemas/IGravityFunctionGravityFieldFunction",
-            "TwoBody": "#/components/schemas/IGravityFunctionTwoBodyFunction"
+            "TwoBody": "#/components/schemas/IGravityFunctionTwoBodyFunction",
+            "GravityField": "#/components/schemas/IGravityFunctionGravityFieldFunction"
           }
         }
       },
@@ -14840,9 +15180,6 @@
             "$ref": "#/components/schemas/MCSSegmentResultsMCSManeuverFiniteResults"
           },
           {
-            "$ref": "#/components/schemas/MCSSegmentResultsMCSManeuverImpulsiveResults"
-          },
-          {
             "$ref": "#/components/schemas/MCSSegmentResultsMCSPropagateResults"
           },
           {
@@ -14850,6 +15187,9 @@
           },
           {
             "$ref": "#/components/schemas/MCSSegmentResultsMCSSequenceResults"
+          },
+          {
+            "$ref": "#/components/schemas/MCSSegmentResultsMCSManeuverImpulsiveResults"
           },
           {
             "$ref": "#/components/schemas/MCSSegmentResultsBase"
@@ -17829,6 +18169,9 @@
     },
     {
       "name": "Coverage"
+    },
+    {
+      "name": "Earth2Moon"
     },
     {
       "name": "Interface"
