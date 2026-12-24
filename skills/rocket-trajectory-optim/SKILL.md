@@ -9,7 +9,7 @@ description: 火箭方案弹道优化(级模型),用于基于实际火箭总体�
 
 1. **输入解析**:识别用户提供的火箭型号、发射点、目标轨道、级质量、发动机参数、飞行时序和优化配置。
 2. **默认服务**:本技能默认使用 `http://astrox.cn:8764`(见 `rocket-web-api.json`),不同于仓库全局 Astrox 默认服务。
-3. **型号判定**:`RocketInput` 必须包含 `$type`,当前支持 `CZ-2D`、`CZ-3B`、`CZ-4B`、`CZ-4C`、`CZ-8`、`Falcon9`、`TwoStage`(CZ-12 等无独立类型的二级火箭用 `TwoStage`)、`Stage2`。契约中没有名为 `Staged` 的类型;二级双脉冲且需要两段俯仰程序时使用 `Stage2`。
+3. **型号判定**:`RocketInput` 必须包含 `$type`,当前支持 `CZ-2D`、`CZ-3B`、`CZ-4B`、`CZ-4C`、`CZ-8`、`Falcon9`、`TwoStage`(CZ-12 等无独立类型的二级火箭用 `TwoStage`)、`Stage2`。二级双脉冲且需要两段俯仰程序时使用 `Stage2`。
 4. **API 调用逻辑**:向 `{BASE_URL}/Rocket/TrajectoryOptim` 发送 `POST`,`Content-Type: application/json`。
 5. **运行模式**:
    - `RunProfiles=false`:按 `RocketInput` 当前参数仅运行一次完整弹道。
@@ -78,7 +78,7 @@ description: 火箭方案弹道优化(级模型),用于基于实际火箭总体�
 - 模板索引里可能出现 `CZ-8A` 名称,但其请求体 `$type` 仍为 `CZ-8`。
 - CZ-4C 二次工作时长字段为 `Tk_32`,不要使用旧名 `Tk_3b`。
 - CZ-12 **没有**独立 `$type`,请求中必须写 `"$type": "TwoStage"`;方案名可用 `Name`/`Text` 标注为 CZ-12。
-- 契约 discriminator 含 `Stage2`,不含 `Staged`。需要二级点火后两段俯仰程序(`PhicxDot_2`/`PhicxDot_22`)时使用 `"$type": "Stage2"`。
+- 需要二级点火后两段俯仰程序(`PhicxDot_2`/`PhicxDot_22`)时使用 `"$type": "Stage2"`。
 
 ### `TwoStage` 专节(以 CZ-12 为例)
 
@@ -117,7 +117,7 @@ description: 火箭方案弹道优化(级模型),用于基于实际火箭总体�
 
 ### `Stage2` 专节
 
-`Stage2` 是独立 `$type`,用于一级 + 二级一次/二次点火构型。用户若提到 Staged,应按本类型处理:线上 OpenAPI 与仓库契约均无 `Staged`。
+`Stage2` 是独立 `$type`,用于一级 + 二级一次/二次点火构型。
 
 `Stage2_Restart=true`(默认)时的典型双脉冲剖面:
 
@@ -165,7 +165,7 @@ Falcon9 专型仍用 `"$type": "Falcon9"`。同一套 Falcon9 总体参数若要
 
 注意:
 
-- `$type` 必须写 `Stage2`,不要写 `Staged`、`Falcon9` 或 `TwoStage`。
+- `$type` 必须写 `Stage2`,不要写成 `Falcon9` 或 `TwoStage`。
 - 二级二次工作时长仍是 `Tk_22`,不要与 CZ-4C 的 `Tk_32` 混淆。
 - 本仓库 Stage2 样例沿用 Falcon9 LEO 总体参数,但 `$type` 为 `Stage2`,`Stage2_Restart=true`,并给出 `PhicxDot_22` 与 `Dt_PhicxDot22=200`。
 
@@ -250,7 +250,7 @@ Falcon9 专型仍用 `"$type": "Falcon9"`。同一套 Falcon9 总体参数若要
 - 推力单位为 N,质量单位为 kg,比冲单位为 m/s,时序单位为 s,角度单位为 deg。
 - `RocketInput.$type` 必须与型号字段匹配;助推相关字段仅 `CZ-3B`/`CZ-8` 使用。
 - CZ-12 使用 `$type: "TwoStage"`,不要传 `CZ-12`;二次工作时长字段为 `Tk_22`。
-- Stage2 使用 `$type: "Stage2"`。契约中没有 `Staged`。两段俯仰程序字段为 `PhicxDot_22` 与 `Dt_PhicxDot22`;`Falcon9` 无 `Stage2_Restart`/`PhicxDot_22`/`Dt_PhicxDot22`/`T2`。
+- Stage2 使用 `$type: "Stage2"`。两段俯仰程序字段为 `PhicxDot_22` 与 `Dt_PhicxDot22`;`Falcon9` 无 `Stage2_Restart`/`PhicxDot_22`/`Dt_PhicxDot22`/`T2`。
 - `A0=-1001` 表示未赋值;正式优化前建议给出合理初值。
 - 仅需快速弹道验证时,优先设置 `RunProfiles=false`,`Profiles=[]`。
 - `GetAllData=true` 返回数据量较大,只在需要完整剖面分析时启用。
@@ -264,7 +264,7 @@ Falcon9 专型仍用 `"$type": "Falcon9"`。同一套 Falcon9 总体参数若要
    - 检查 `FaSheDianLLA` 长度为 3,单位为 deg、deg、m。
    - CZ-4C 确认使用 `Tk_32`,而非旧字段 `Tk_3b`。
    - CZ-12 / 通用二级确认 `$type=TwoStage`,二次工作字段为 `Tk_22`(不是 `Tk_32`)。
-   - Stage2 确认 `$type=Stage2`(不是 `Staged`);若使用两段俯仰程序,检查 `PhicxDot_22` 与 `Dt_PhicxDot22`。
+   - Stage2 确认 `$type=Stage2`;若使用两段俯仰程序,检查 `PhicxDot_22` 与 `Dt_PhicxDot22`。
 2. 请求构造
    - 默认 `BASE_URL=http://astrox.cn:8764`。
    - 按接口契约原样传参,不做单位隐式转换。
